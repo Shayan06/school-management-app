@@ -13,8 +13,14 @@ const errorMiddleware = (
       success: false,
       message: error.message,
     });
-  }if (error.message === "Invalid Email or Password") {
+  }if (error.message === "Invalid Email or Password" || error.message === "Unauthenticated") {
     return res.status(401).json({
+      success: false,
+      message: error.message,
+    });
+  }
+  if (error.message === "Content Not found") {
+    return res.status(404).json({
       success: false,
       message: error.message,
     });
