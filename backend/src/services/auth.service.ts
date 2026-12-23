@@ -2,6 +2,7 @@ import { UserRole } from "@prisma/client";
 import prisma from "../config/database";
 import bcrypt from "bcrypt";
 import { sendWelcomeEmail } from "./email.service";
+import { generateToken } from "../utils/jwt";
 interface SignupData {
   name: string;
   email: string;
@@ -57,8 +58,9 @@ export const login = async ( data: SigninData) => {
   if(user){
     const isPasswordValid = await bcrypt.compare(data.password, user.password);
     if(isPasswordValid){
-      const { password, ...data} = user
-      return data;
+      const token = generateToken(user.id,user.role);
+      const { password, ...data} = user;
+      return {user: data,token};
     }
   }
   throw new Error("Invalid Email or Password");

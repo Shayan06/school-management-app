@@ -3,6 +3,7 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger';
 import authRoutes from "./routes/auth.routes";
 import errorMiddleware  from "./middlewares/error.middleware";
+import userRoutes from "./routes/user.routes";
 const app = express();
 
 // Middleware
@@ -14,6 +15,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Register authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/user",userRoutes);
 
 
 //error

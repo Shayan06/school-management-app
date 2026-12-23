@@ -19,6 +19,17 @@ const errorMiddleware = (
       message: error.message,
     });
   }
+  if (error.message === "Unauthenticated") {
+    return res.status(401).json({
+      success: false,
+      message: error.message,
+    });
+  }if (error.message === "No user found") {
+    return res.status(404).json({
+      success: false,
+      message: error.message,
+    });
+  }
 
   return res.status(500).json({
     success: false,
