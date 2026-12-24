@@ -1,8 +1,7 @@
 import nodemailer from "nodemailer";
 
 export const sendWelcomeEmail = async (
-  email: string,
-  name: string
+  email: string
 ) => {
   // Generate temporary Ethereal credentials
   const testAccount = await nodemailer.createTestAccount();
@@ -24,7 +23,7 @@ export const sendWelcomeEmail = async (
     to: email,
     subject: "Welcome to School Management",
     html: `
-      <h2>Welcome ${name}!</h2>
+      <h2>Welcome ${email}!</h2>
       <p>Your account has been successfully created.</p>
     `,
   });

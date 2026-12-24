@@ -1,0 +1,1 @@
+ALTER TYPE "UserRoleNames" ADD VALUE 'STAFF';

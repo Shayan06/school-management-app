@@ -1,12 +1,11 @@
-import { UserRole } from "@prisma/client";
 import prisma from "../config/database";
 import bcrypt from "bcrypt";
 import { sendWelcomeEmail } from "./email.service";
 import { generateToken } from "../utils/jwt";
+import { UserRoleNames } from "@prisma/client";
 interface SignupData {
-  name: string;
+  schoolName: string;
   email: string;
-  role: UserRole;
   password: string;
 }
 interface SigninData {
@@ -15,6 +14,10 @@ interface SigninData {
 }
 const saltRounds = 10
 export const signup = async (data: SignupData) => {
+  if(!data.email || !data.schoolName || !data.password){
+    throw new Error("All fields required");
+  }
+
   const userExist = await prisma.user.findUnique({
     where : {
       email : data.email
@@ -24,12 +27,30 @@ export const signup = async (data: SignupData) => {
     throw new Error("Email already registered");
   }
   const hashedPassword = await bcrypt.hash(data.password, saltRounds);
+  const school = await prisma.school.create(
+    {
+      data : {
+        name : data.schoolName
+      }
+    }
+  )
+  const defaultRoleId = await prisma.userRoles.findUnique({
+    where : {
+          role : "ADMIN"
+        },
+        select: {
+          id: true
+        }
+      } 
+  )
+  if(!defaultRoleId){
+    throw new Error("something went wrong")
+  }
   const user = await prisma.user.create(
     {
       data:{
-              name:data.name,
               email:data.email,
-              role:data.role,
+              roleId: defaultRoleId.id,
               password:hashedPassword
       },
       select:{
@@ -38,11 +59,12 @@ export const signup = async (data: SignupData) => {
         email:true,
         role:true,
         updatedAt:true,
-        createdAt:true
+        createdAt:true,
+        school:true
       }
     }
   )
-  await sendWelcomeEmail(user.email, user.name);
+  await sendWelcomeEmail(user.email);
   return user;
 };
 
@@ -58,7 +80,7 @@ export const login = async ( data: SigninData) => {
   if(user){
     const isPasswordValid = await bcrypt.compare(data.password, user.password);
     if(isPasswordValid){
-      const token = generateToken(user.id,user.role);
+      const token = generateToken(user.id);
       const { password, ...data} = user;
       return {user: data,token};
     }
